@@ -571,3 +571,126 @@ section[id] {
   font-size: 0.8125rem;
 }
 .copyStatus { font-size: 0.875rem; color: var(--text-secondary); }
+
+.livePreviewSection {
+  border-top: 1px solid var(--gray-20);
+  border-bottom: 1px solid var(--gray-20);
+  padding: 3rem 0 3.5rem;
+}
+
+.livePreviewIntro {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.livePreviewIntro h2 {
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.previewCallout {
+  color: var(--text-secondary);
+  max-width: 46rem;
+}
+
+.livePreview {
+  border: 1px solid var(--gray-20);
+  background: var(--white);
+}
+
+.previewBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3rem;
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid var(--gray-20);
+  background: var(--gray-10);
+}
+
+.previewStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.liveDot {
+  width: 0.55rem;
+  height: 0.55rem;
+  background: #24a148;
+  flex: 0 0 auto;
+}
+
+.previewUrl {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.8125rem;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.previewOpen {
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.previewFrameWrap {
+  position: relative;
+  background: #120f0c;
+}
+
+.previewLoading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #f4f4f4;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.8125rem;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.previewLoading[hidden] {
+  display: none;
+}
+
+.previewFrame {
+  display: block;
+  width: 100%;
+  height: 640px;
+  border: 0;
+  background: #120f0c;
+}
+
+.formStatus {
+  grid-column: 1 / -1;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.btn:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+@media (max-width: 900px) {
+  .previewBar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .previewFrame {
+    height: 520px;
+  }
+
+  .livePreviewSection {
+    padding: 2.5rem 0;
+  }
+}

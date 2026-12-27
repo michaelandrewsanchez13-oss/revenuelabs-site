@@ -1,4 +1,5 @@
-const CONTACT = "michael@revenuelabshq.com";
+const CONTACT = "michael@cvwchef.com";
+const FORM_ENDPOINT = "https://formsubmit.co/ajax/michael@cvwchef.com";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const toggle = document.getElementById("menuToggle");
@@ -21,6 +22,16 @@ if (toggle && mobileNav) {
   }, { passive: true });
 }
 
+const judgeFrame = document.getElementById("judgeFrame");
+const previewLoading = document.getElementById("previewLoading");
+if (judgeFrame && previewLoading) {
+  const hideLoading = () => {
+    previewLoading.hidden = true;
+  };
+  judgeFrame.addEventListener("load", hideLoading);
+  window.setTimeout(hideLoading, 12000);
+}
+
 function detailsText(data) {
   return [
     "RevenueLabs demo request",
@@ -35,10 +46,41 @@ function detailsText(data) {
   ].join("\n");
 }
 
-function showConfirmation(data, mailto) {
+function mailtoFor(data) {
+  const subject = "RevenueLabs Demo Request";
+  return "mailto:" + CONTACT + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(detailsText(data));
+}
+
+function showSuccess() {
+  const host = document.getElementById("formHost");
+  if (!host) return;
+  host.innerHTML = "";
+  const box = document.createElement("div");
+  box.className = "formSuccess";
+  box.setAttribute("role", "status");
+
+  const eyebrow = document.createElement("p");
+  eyebrow.className = "eyebrow";
+  eyebrow.textContent = "Request received";
+
+  const msg = document.createElement("p");
+  msg.textContent = "Request received — we'll follow up shortly.";
+
+  const again = document.createElement("button");
+  again.className = "btn btnSecondary";
+  again.type = "button";
+  again.innerHTML = "<span>Send another request</span><span aria-hidden=\"true\">→</span>";
+  again.addEventListener("click", () => window.location.reload());
+
+  box.append(eyebrow, msg, again);
+  host.append(box);
+}
+
+function showFallback(data) {
   const host = document.getElementById("formHost");
   if (!host) return;
   const text = detailsText(data);
+  const mailto = mailtoFor(data);
   host.innerHTML = "";
   const box = document.createElement("div");
   box.className = "formSuccess mailtoFallback";
@@ -46,16 +88,10 @@ function showConfirmation(data, mailto) {
 
   const eyebrow = document.createElement("p");
   eyebrow.className = "eyebrow";
-  eyebrow.textContent = "Email draft ready";
+  eyebrow.textContent = "Could not send";
 
   const msg = document.createElement("p");
-  msg.textContent = "Your email app should open with this request addressed to " + CONTACT + ". If it does not, copy the details and send them to that address.";
-
-  const direct = document.createElement("p");
-  const link = document.createElement("a");
-  link.href = "mailto:" + CONTACT;
-  link.textContent = CONTACT;
-  direct.append("Send to ", link, ".");
+  msg.textContent = "The request could not be sent from this page. Copy the details, or open an email draft to " + CONTACT + ".";
 
   const pre = document.createElement("pre");
   pre.textContent = text;
@@ -63,20 +99,15 @@ function showConfirmation(data, mailto) {
   const actions = document.createElement("div");
   actions.className = "heroActions";
 
-  const openMail = document.createElement("a");
-  openMail.className = "btn btnPrimary";
-  openMail.href = mailto;
-  openMail.innerHTML = "<span>Open email draft</span><span aria-hidden=\"true\">→</span>";
-
   const copy = document.createElement("button");
-  copy.className = "btn btnSecondary";
+  copy.className = "btn btnPrimary";
   copy.type = "button";
   copy.innerHTML = "<span>Copy details</span><span aria-hidden=\"true\">→</span>";
 
-  const again = document.createElement("button");
-  again.className = "btn btnSecondary";
-  again.type = "button";
-  again.innerHTML = "<span>Send another request</span><span aria-hidden=\"true\">→</span>";
+  const openMail = document.createElement("a");
+  openMail.className = "btn btnSecondary";
+  openMail.href = mailto;
+  openMail.innerHTML = "<span>Open email draft</span><span aria-hidden=\"true\">→</span>";
 
   const status = document.createElement("p");
   status.className = "copyStatus";
@@ -91,16 +122,35 @@ function showConfirmation(data, mailto) {
     }
   });
 
-  again.addEventListener("click", () => window.location.reload());
-
-  actions.append(openMail, copy, again);
-  box.append(eyebrow, msg, direct, pre, actions, status);
+  actions.append(copy, openMail);
+  box.append(eyebrow, msg, pre, actions, status);
   host.append(box);
+}
+
+function setSending(sending) {
+  const button = document.getElementById("demoSubmit");
+  const status = document.getElementById("formStatus");
+  if (button) {
+    button.disabled = sending;
+    const label = button.querySelector("span");
+    if (label) label.textContent = sending ? "Sending..." : "Request a Demo";
+  }
+  if (status) {
+    status.hidden = !sending;
+    status.textContent = sending ? "Sending..." : "";
+  }
+}
+
+function accepted(response, body) {
+  if (!response.ok) return false;
+  if (!body || typeof body !== "object") return true;
+  if (body.success === false || body.success === "false") return false;
+  return true;
 }
 
 const form = document.getElementById("demoForm");
 if (form) {
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const data = new FormData(form);
     const name = String(data.get("name") || "").trim();
@@ -108,6 +158,7 @@ if (form) {
     const email = String(data.get("email") || "").trim();
     const productInterest = String(data.get("productInterest") || "").trim();
     const message = String(data.get("message") || "").trim();
+    const honey = String(data.get("_honey") || "").trim();
     const error = document.getElementById("formError");
 
     let problem = "";
@@ -127,9 +178,41 @@ if (form) {
     if (error) error.hidden = true;
 
     const payload = { name, business, email, productInterest, message };
-    const subject = "RevenueLabs demo request: " + productInterest;
-    const mailto = "mailto:" + CONTACT + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(detailsText(payload));
-    showConfirmation(payload, mailto);
-    window.location.href = mailto;
+
+    if (honey) {
+      showSuccess();
+      return;
+    }
+
+    setSending(true);
+    try {
+      const response = await fetch(FORM_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          name,
+          business,
+          email,
+          productInterest,
+          message,
+          _subject: "RevenueLabs Demo Request",
+          _template: "table",
+          _captcha: "false",
+          _honey: honey,
+        }),
+      });
+      let body = null;
+      try {
+        body = await response.json();
+      } catch {
+        body = null;
+      }
+      if (accepted(response, body)) showSuccess();
+      else showFallback(payload);
+    } catch {
+      showFallback(payload);
+    } finally {
+      setSending(false);
+    }
   });
 }

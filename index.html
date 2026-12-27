@@ -134,6 +134,38 @@
       </div>
     </section>
 
+
+    <section class="bandWhite livePreviewSection" id="live-preview" aria-labelledby="livePreviewTitle">
+      <div class="wrap">
+        <div class="livePreviewIntro">
+          <p class="eyebrow">Live product</p>
+          <h2 id="livePreviewTitle">Live Product Preview — Expo Voice</h2>
+          <p class="previewCallout">
+            Call <a href="tel:+14422917537">+1 (442) 291-7537</a> and watch the live kitchen pass update right inside the preview.
+          </p>
+        </div>
+        <div class="livePreview">
+          <div class="previewBar">
+            <span class="previewStatus">
+              <span class="liveDot" aria-hidden="true"></span>
+              <span class="previewUrl">expo-voice.onrender.com/judge</span>
+            </span>
+            <a class="previewOpen" href="https://expo-voice.onrender.com/judge" target="_blank" rel="noopener noreferrer">Open full screen ↗</a>
+          </div>
+          <div class="previewFrameWrap">
+            <p class="previewLoading" id="previewLoading" role="status">Loading live preview…</p>
+            <iframe
+              id="judgeFrame"
+              class="previewFrame"
+              title="Expo Voice live kitchen pass"
+              src="https://expo-voice.onrender.com/judge"
+              loading="lazy"
+            ></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="bandWhite" id="approach">
       <div class="wrap splitSection">
         <div class="sectionIntro">
@@ -187,8 +219,7 @@
           <p class="eyebrow">Contact</p>
           <h2>Request a demo.</h2>
           <p>
-            Tell us about your restaurant, resort, or venue. Submitting opens a prefilled email to
-            Michael. You can also write directly.
+            Tell us about your restaurant, resort, or venue. Submit the form and we will follow up shortly.
           </p>
           <p class="directEmail">
             Prefer email?
@@ -222,9 +253,14 @@
               <label for="message">Message</label>
               <textarea id="message" name="message" rows="5" required maxlength="4000"></textarea>
             </div>
-            <p class="formNote">This opens your email app with the request addressed to michael@revenuelabshq.com. Nothing is stored on this site.</p>
+            <div class="honeypot" aria-hidden="true">
+              <label for="company_website">Company website</label>
+              <input id="company_website" name="_honey" type="text" tabindex="-1" autocomplete="off">
+            </div>
+            <p class="formNote">Your request is sent directly from this page. No email app is required.</p>
+            <p class="formStatus" id="formStatus" role="status" aria-live="polite" hidden></p>
             <p class="formError" id="formError" role="alert" hidden></p>
-            <button class="btn btnPrimary" type="submit">
+            <button class="btn btnPrimary" type="submit" id="demoSubmit">
               <span>Request a Demo</span>
               <span aria-hidden="true">→</span>
             </button>
