@@ -14,4 +14,4 @@ Publish directory: `dist`
 
 ## Contact
 
-michael@revenuelabshq.com
+michael@cvwchef.com
