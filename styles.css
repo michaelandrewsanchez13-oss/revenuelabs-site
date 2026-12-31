@@ -128,11 +128,32 @@ h3 {
 }
 
 .wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
   color: var(--text);
   font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: 0.01em;
   text-decoration: none;
+}
+
+.brandMark {
+  display: block;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+}
+
+.footerBrand {
+  padding-top: 2rem;
+}
+
+.footerBrand img {
+  display: block;
+  width: auto;
+  height: 3.25rem;
+  margin-left: -0.23rem;
 }
 
 .wordmark:hover {
